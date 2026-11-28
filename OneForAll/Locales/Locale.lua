@@ -1,8 +1,8 @@
 -- Translations (6.2.0, user 07.11.2026). FLT.L["English text"] gives the text in the chosen language, or the English
 -- text itself when there is no translation (so nothing can ever be empty).
 --  * The key is the English text. Placeholders stay in it: string.format(L["%d recipes"], n).
---  * The language is chosen in Settings > General (a drop-down with every language, in every client; default English,
---    user 07.11.): OneForAllDB.language = "enUS" / "deDE" / ... A change needs a reload (a popup offers it).
+--  * The language is chosen in Settings > General. Russian is the default on ruRU clients; English is the default
+--    on enUS clients. A saved choice overrides the default. Changes require a reload.
 --  * Each language file (Locales/deDE.lua ...) only puts a function into FLT.LOCALES; on ADDON_LOADED, when the setting
 --    is known, the chosen one makes its table and the others are let go (the garbage collector frees them).
 --  * Never use L[...] while the files load (in the main chunk of a file): the setting is not known yet then. Translate
@@ -18,7 +18,7 @@ FLT.LOCALES = FLT.LOCALES or {} -- [code] = function returning the table, put th
 -- the languages OneForAll speaks, in the order of the drop-down, each in its own language
 FLT.LANGUAGES = { { key = "enUS", label = "English" }, { key = "deDE", label = "Deutsch" },
   { key = "frFR", label = "Français" }, { key = "esES", label = "Español" },
-  { key = "ptBR", label = "Português (Brasil)" } } -- frFR / esES: beta37; ptBR: 6.2.8, translation by ValadaresX (GitHub PR #71)
+  { key = "ptBR", label = "Português (Brasil)" }, { key = "ruRU", label = "Русский" } } -- frFR / esES: beta37; ptBR: 6.2.8, translation by ValadaresX (GitHub PR #71)
 
 -- the client's language as one of ours: a Mexican Spanish client uses esES, a British English one enUS
 local CLIENT_ALIAS = { esMX = "esES", enGB = "enUS" }
@@ -31,6 +31,7 @@ end
 function FLT.Language()
   local v = type(OneForAllDB) == "table" and OneForAllDB.language
   if v == "game" then v = FLT.ClientLocale() end
+  if v == nil and FLT.ClientLocale() == "ruRU" then v = "ruRU" end
   for _, l in ipairs(FLT.LANGUAGES) do if l.key == v then return v end end
   return "enUS"
 end
@@ -68,7 +69,7 @@ function FLT.DungeonName(name)
   local m = FLT.DUNGEON_MAPS and FLT.DUNGEON_MAPS[name]
   local id = type(m) == "table" and m.map
   local ok, n = false, nil
-  if id and GetRealZoneText then ok, n = pcall(GetRealZoneText, id) end
+  if id and GetRealZoneText and FLT.ClientTexts() then ok, n = pcall(GetRealZoneText, id) end
   c = (ok and type(n) == "string" and n ~= "") and n or names[name] or name
   dungeonCache[name] = c
   return c
@@ -100,7 +101,8 @@ end
 -- a zone name from our data ("The Barrens") in the client's language when ClientTexts (map ID from Data.lua MAP_IDS)
 local zoneCache = {}
 function FLT.ZoneName(zone)
-  if type(zone) ~= "string" or not FLT.ClientTexts() then return zone end
+  if type(zone) ~= "string" then return zone end
+  if not FLT.ClientTexts() then return FLT.Language() == "ruRU" and names and names[zone] or zone end
   local c = zoneCache[zone]
   if c then return c end
   local id = FLT.MAP_IDS and FLT.MAP_IDS[zone]
@@ -111,7 +113,9 @@ function FLT.ZoneName(zone)
 end
 -- an item's name: the client's when ClientTexts (German client + German), else our English one from the data
 function FLT.ItemName(id, fallback)
-  if fallback and not FLT.ClientTexts() then return fallback end
+  if fallback and not FLT.ClientTexts() then
+    return FLT.Language() == "ruRU" and names and names[fallback] or fallback
+  end
   local n = id and C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
   if not n and id and GetItemInfo then n = GetItemInfo(id) end
   return n or (names and fallback and names[fallback]) or fallback -- not cached: the QuestieDB name (6.2.0)
@@ -151,6 +155,6 @@ f:SetScript("OnEvent", function(self, _, name)
   clientLang = own
   FLT.LOCALES = {} -- the other languages are not needed any more
   local nm = FLT.NAME_LOCALES and FLT.NAME_LOCALES[FLT.Language()]
-  if FLT.ClientTexts() and type(nm) == "function" then names = nm() end
+  if (FLT.ClientTexts() or FLT.Language() == "ruRU") and type(nm) == "function" then names = nm() end
   FLT.NAME_LOCALES = nil -- the name lists are big: only the one in use stays
 end)
