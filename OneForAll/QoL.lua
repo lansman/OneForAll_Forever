@@ -32,6 +32,7 @@ local DEFAULTS = {
   flightTimes = true, -- flight times: bar while flying, times on the flight map (6.1.5): on (user 05.11.)
   buffFlash = true, -- buff reminder cards glow (6.1.4, Discord 05.11.): on (user 05.11.)
   buffSnoozeBtn = false, -- "Zz" snooze button on the cards (6.1.4): off (user 05.11.)
+  bookAlertHideFlight = false, bookAlertHideCombat = false, -- nearby book alerts stay visible unless explicitly muted
   mapZoneLevel = true, -- level range of the zone on the world map: on (user 01.11.)
   mapQuests = true, -- quest icons on the world map: on (user 01.11., first off)
   npcQuestTip = true, -- quests to take / turn in on NPC tooltips (6.2.2): on, off while Questie is loaded (user 08.11.)

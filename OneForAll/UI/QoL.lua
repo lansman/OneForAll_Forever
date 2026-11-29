@@ -839,6 +839,8 @@ local function createQoLPanel(parent)
   check(g, N"Nearby Library Book alerts", N"Popup when you are close to a missing library book.", nil, nil, nil,
     function() return FLT.IsNearbyAlertsEnabled and FLT:IsNearbyAlertsEnabled() and true or false end,
     function(v) if FLT.SetNearbyAlertsEnabled then FLT:SetNearbyAlertsEnabled(v) end end)
+  check2(g, { N"Hide book alerts while flying", N"No nearby-book popup while you are on a flight path or otherwise flying.", N"Book detection keeps running. If the book is still nearby after landing, the popup can appear then.", "bookAlertHideFlight" },
+    { N"Hide book alerts in combat", N"No nearby-book popup while you are in combat.", N"Book detection keeps running. If the book is still nearby after combat, the popup can appear then.", "bookAlertHideCombat" }, 24)
   check(g, N"Pet ability alerts (Hunter)", N"Popup when a beast nearby teaches a higher ability rank your pets can learn.", nil, nil, nil,
     function() return FLT.IsPetTeachAlertsEnabled and FLT:IsPetTeachAlertsEnabled() and true or false end,
     function(v) if FLT.SetPetTeachAlertsEnabled then FLT:SetPetTeachAlertsEnabled(v) end end)

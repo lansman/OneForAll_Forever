@@ -318,6 +318,21 @@ function FLT:IsNearbyAlertsEnabled()
   return OneForAllDB and OneForAllDB.nearbyAlertsEnabled ~= false
 end
 
+-- These options only mute the popup. The proximity monitor keeps checking, and
+-- the book is offered on the first tick after the flight or combat ends if it
+-- is still nearby. UnitOnTaxi covers flight paths; IsFlying also covers any
+-- free-flight state exposed by the Forever client.
+function FLT:AreNearbyBookAlertsSuppressed()
+  local q = FLT.QoL
+  if not q or not q.Get then return false end
+  if q.Get("bookAlertHideFlight")
+    and ((UnitOnTaxi and UnitOnTaxi("player")) or (IsFlying and IsFlying())) then return true end
+  if q.Get("bookAlertHideCombat")
+    and ((UnitAffectingCombat and UnitAffectingCombat("player"))
+      or (InCombatLockdown and InCombatLockdown())) then return true end
+  return false
+end
+
 -- The check runs once a second, so it avoids creating new tables where it
 -- can: the parent maps of the current map are only looked up when the map
 -- changes, the book positions are converted to world coordinates once, and
@@ -354,6 +369,8 @@ end
 
 function FLT:CheckNearbyBooks()
   if not self:IsNearbyAlertsEnabled() then return end
+  local suppressed = self:AreNearbyBookAlertsSuppressed()
+  if suppressed and alertFrame and alertFrame.book then alertFrame:Hide() end
   local snoozed = OneForAllDB and OneForAllDB.bookAlertSnooze
   if snoozed then
     if time and time() < snoozed then return end
@@ -399,7 +416,11 @@ function FLT:CheckNearbyBooks()
       end
     end
     if nearby then
-      if not activeNearby[book.itemId] then
+      if suppressed then
+        -- Do not mark it active: once the temporary condition ends the same
+        -- nearby book may alert without requiring the player to leave first.
+        activeNearby[book.itemId] = nil
+      elseif not activeNearby[book.itemId] then
         activeNearby[book.itemId] = true
         self:ShowNearbyBookAlert(book, distance)
       end

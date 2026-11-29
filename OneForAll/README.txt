@@ -71,6 +71,11 @@ and add the file to OneForAll.toc before UI\MainFrame.lua.
 Changelog (newest first)
 ========================
 
+Unreleased
+==========
+- Nearby Library Book alerts: two optional switches keep the popup hidden while flying and while in combat. Book
+  detection continues, and a still-nearby book can be shown after landing or leaving combat.
+
 6.2.5 - Special Quests, movable info bar, Gear Planner values
 =============================================================
 - Armory: new list "Special Quests" - quest chains with an unusual reward, for now the Cozy Sleeping Bag (both
